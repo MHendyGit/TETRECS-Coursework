@@ -27,6 +27,8 @@ public class Game {
      */
     protected final Grid grid;
 
+    protected GamePiece currentPiece =  GamePiece.createPiece(0);
+
     /**
      * Create a new game with the specified rows and columns. Creates a corresponding grid model.
      * @param cols number of columns
@@ -64,15 +66,7 @@ public class Game {
         int x = gameBlock.getX();
         int y = gameBlock.getY();
 
-        //Get the new value for this block
-        int previousValue = grid.get(x,y);
-        int newValue = previousValue + 1;
-        if (newValue  > GamePiece.PIECES) {
-            newValue = 0;
-        }
-
-        //Update the grid with the new value
-        grid.set(x,y,newValue);
+        System.out.println(grid.canPlayPiece(currentPiece, x, y));
     }
 
     /**

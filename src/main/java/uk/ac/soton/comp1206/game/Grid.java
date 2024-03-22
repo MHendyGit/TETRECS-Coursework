@@ -103,4 +103,34 @@ public class Grid {
         return rows;
     }
 
+
+    public boolean canPlayPiece(GamePiece piece, int x, int y) {
+        int[][] blocks = piece.getBlocks();
+        int off = Math.floorDiv(blocks.length, 2);
+
+        for (int i = 0; i < blocks.length; i++) {
+            for (int j = 0; j < blocks.length; j++) {
+                if (get(x - off + i, y - off + j) != 0 && blocks[i][j] != 0) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    public void playPiece(GamePiece piece, int x, int y) {
+        int[][] blocks = piece.getBlocks();
+        int value = piece.getValue();
+        int off = Math.floorDiv(blocks.length, 2);
+
+        for (int i = 0; i < blocks.length; i++) {
+            for (int j = 0; j < blocks.length; j++) {
+                if (get(x - off + i, y - off + j) != 0 && blocks[i][j] != 0) {
+                    set(x - off + i, y - off + j, value);
+                }
+            }
+        }
+    }
+
 }
