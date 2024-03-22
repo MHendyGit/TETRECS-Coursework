@@ -3,6 +3,11 @@ package uk.ac.soton.comp1206.game;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import uk.ac.soton.comp1206.component.GameBlock;
+import uk.ac.soton.comp1206.component.GameBlockCoordinate;
+
+import java.util.HashSet;
+import java.util.Random;
+import java.util.Set;
 
 /**
  * The Game class handles the main logic, state and properties of the TetrECS game. Methods to manipulate the game state
@@ -27,7 +32,15 @@ public class Game {
      */
     protected final Grid grid;
 
-    protected GamePiece currentPiece =  GamePiece.createPiece(0);
+    /**
+     * The current piece to be played
+     */
+    protected GamePiece currentPiece;
+
+    /**
+     * Random object used to generate the next piece
+     */
+    protected final Random r = new Random();
 
     /**
      * Create a new game with the specified rows and columns. Creates a corresponding grid model.
@@ -55,6 +68,7 @@ public class Game {
      */
     public void initialiseGame() {
         logger.info("Initialising game");
+        nextPiece();
     }
 
     /**
@@ -66,7 +80,12 @@ public class Game {
         int x = gameBlock.getX();
         int y = gameBlock.getY();
 
-        System.out.println(grid.canPlayPiece(currentPiece, x, y));
+        if (grid.canPlayPiece(currentPiece, x, y)) {
+            grid.playPiece(currentPiece, x, y);
+            logger.info("Playing " + currentPiece.toString());
+            nextPiece();
+            afterPiece();
+        }
     }
 
     /**
@@ -91,6 +110,58 @@ public class Game {
      */
     public int getRows() {
         return rows;
+    }
+
+    /**
+     * Creates a random piece
+     * @return the random piece
+     */
+    private GamePiece spawnPiece() {
+        GamePiece gp = GamePiece.createPiece(r.nextInt(GamePiece.PIECES));
+        logger.info("Spawned piece: " + gp.toString());
+        return gp;
+    }
+
+    /**
+     * Replaces the current piece with a new piece
+     */
+    private void nextPiece() {
+        currentPiece = spawnPiece();
+    }
+
+    /**
+     * After playing a piece, identify and remove any lines on the grid
+     */
+    private void afterPiece() {
+        int lines = 0;
+        Set<GameBlockCoordinate> toClear = new HashSet<>();
+
+        boolean clearLine;
+        for (int i = 0; i < grid.getRows(); i++) {
+            clearLine = true;
+            for (int j = 0; j < grid.getCols(); j++) {
+                if (grid.get(i, j) == 0) { clearLine = false; }
+            }
+            if (clearLine) {
+                for (int j = 0; j < grid.getCols(); j++) { toClear.add(new GameBlockCoordinate(i, j)); }
+                lines++;
+            }
+        }
+
+        for (int i = 0; i < grid.getCols(); i++) {
+            clearLine = true;
+            for (int j = 0; j < grid.getRows(); j++) {
+                if (grid.get(j, i) == 0) { clearLine = false; }
+            }
+            if (clearLine) {
+                for (int j = 0; j < grid.getRows(); j++) { toClear.add(new GameBlockCoordinate(j, i)); }
+                lines++;
+            }
+        }
+
+        for (GameBlockCoordinate gbc : toClear) {
+            grid.set(gbc.getX(), gbc.getY(), 0);
+        }
     }
 
 

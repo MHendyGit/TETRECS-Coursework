@@ -103,7 +103,14 @@ public class Grid {
         return rows;
     }
 
-
+    /**
+     * Test whether a piece can be played at the coordinates given.
+     * A piece may not overlap an existing piece or go out of bounds.
+     * @param piece the piece to test
+     * @param x the x coordinate of the centre of the piece
+     * @param y the y coordinate of the centre of the piece
+     * @return true if the piece may be played, false if not
+     */
     public boolean canPlayPiece(GamePiece piece, int x, int y) {
         int[][] blocks = piece.getBlocks();
         int off = Math.floorDiv(blocks.length, 2);
@@ -119,6 +126,13 @@ public class Grid {
         return true;
     }
 
+    /**
+     * Writes the value of the piece into the grid
+     * Should only be run if canPlayPiece() returns true with the same args
+     * @param piece the piece to play
+     * @param x the x coordinate of the centre of the piece
+     * @param y the y coordinate of the centre of the piece
+     */
     public void playPiece(GamePiece piece, int x, int y) {
         int[][] blocks = piece.getBlocks();
         int value = piece.getValue();
@@ -126,7 +140,7 @@ public class Grid {
 
         for (int i = 0; i < blocks.length; i++) {
             for (int j = 0; j < blocks.length; j++) {
-                if (get(x - off + i, y - off + j) != 0 && blocks[i][j] != 0) {
+                if (blocks[i][j] != 0) {
                     set(x - off + i, y - off + j, value);
                 }
             }
