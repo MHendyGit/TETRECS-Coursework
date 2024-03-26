@@ -49,12 +49,18 @@ public class MenuScene extends BaseScene {
         title.getStyleClass().add("title");
         mainPane.setTop(title);
 
-        //For now, let us just add a button that starts the game. I'm sure you'll do something way better.
-        var button = new Button("Play");
-        mainPane.setCenter(button);
+        var menu = new VBox();
+        var pButton = new Button("Play");
+        var mButton = new Button("Multiplayer");
+        var iButton = new Button("How to Play");
+        var eButton = new Button("Exit");
+        menu.getChildren().addAll(pButton, mButton, iButton, eButton);
+        mainPane.setCenter(menu);
 
         //Bind the button action to the startGame method in the menu
-        button.setOnAction(this::startGame);
+        pButton.setOnAction(this::startGame);
+        iButton.setOnAction(e -> gameWindow.startInstructions());
+        eButton.setOnAction(e -> System.exit(0));
     }
 
     /**
