@@ -147,4 +147,16 @@ public class Grid {
         }
     }
 
+    /**
+     * Sets every cell in the grid to zero. Used for clearing the PieceBoard
+     * to show a new incoming piece.
+     */
+    public void clear() {
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                set(i, j, 0);
+            }
+        }
+    }
+
 }

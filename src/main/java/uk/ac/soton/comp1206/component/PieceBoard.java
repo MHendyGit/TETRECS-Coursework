@@ -1,0 +1,21 @@
+package uk.ac.soton.comp1206.component;
+
+import uk.ac.soton.comp1206.game.GamePiece;
+
+/**
+ * A UI element providing a 3x3 board for displaying an incoming piece.
+ */
+public class PieceBoard extends GameBoard {
+	public PieceBoard(double width, double height) {
+		super(3, 3, width, height);
+	}
+
+	/**
+	 * Removes the current piece from the board and displays a new piece.
+	 * @param piece the new piece to display
+	 */
+	public void displayPiece(GamePiece piece) {
+		grid.clear();
+		grid.playPiece(piece, 1, 1);
+	}
+}

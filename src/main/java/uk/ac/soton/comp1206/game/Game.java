@@ -1,9 +1,12 @@
 package uk.ac.soton.comp1206.game;
 
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import uk.ac.soton.comp1206.component.GameBlock;
 import uk.ac.soton.comp1206.component.GameBlockCoordinate;
+import uk.ac.soton.comp1206.utility.Multimedia;
 
 import java.util.HashSet;
 import java.util.Random;
@@ -42,6 +45,14 @@ public class Game {
      */
     protected final Random r = new Random();
 
+    protected IntegerProperty score = new SimpleIntegerProperty(0);
+
+    protected IntegerProperty level = new SimpleIntegerProperty(0);
+
+    protected IntegerProperty lives = new SimpleIntegerProperty(3);
+
+    protected IntegerProperty multiplier = new SimpleIntegerProperty(1);
+
     /**
      * Create a new game with the specified rows and columns. Creates a corresponding grid model.
      * @param cols number of columns
@@ -68,6 +79,7 @@ public class Game {
      */
     public void initialiseGame() {
         logger.info("Initialising game");
+        Multimedia.playMusic("game.wav");
         nextPiece();
     }
 
@@ -82,10 +94,11 @@ public class Game {
 
         if (grid.canPlayPiece(currentPiece, x, y)) {
             grid.playPiece(currentPiece, x, y);
+            Multimedia.playAudio("place.wav");
             logger.info("Playing " + currentPiece.toString());
             nextPiece();
             afterPiece();
-        }
+        } else { nextPiece(); }
     }
 
     /**
@@ -162,7 +175,60 @@ public class Game {
         for (GameBlockCoordinate gbc : toClear) {
             grid.set(gbc.getX(), gbc.getY(), 0);
         }
+
+        if (lines != 0) {
+            Multimedia.playAudio("clear.wav");
+            score(lines, toClear.size());
+            multiplier.set(multiplier.get() + 1);
+            if (level.get() != Math.floorDiv(score.get(), 1000)) {
+                level.set(Math.floorDiv(score.get(), 1000));
+                Multimedia.playAudio("level.wav");
+            }
+        } else { multiplier.set(1); }
     }
 
+    /**
+     * Returns the property representing the player's score
+     * @return the property representing the player's score
+     */
+    public IntegerProperty getScoreProperty() {
+        return score;
+    }
 
+    /**
+     * Returns the property representing the player's lives
+     * @return the property representing the player's lives
+     */
+    public IntegerProperty getLevelProperty() {
+        return level;
+    }
+
+    /**
+     * Returns the property representing the player's lives
+     * @return the property representing the player's lives
+     */
+    public IntegerProperty getLivesProperty() {
+        return lives;
+    }
+
+    /**
+     * Returns the property representing the player's multiplier
+     * @return the property representing the player's multiplier
+     */
+    public IntegerProperty getMultiplierProperty() {
+        return multiplier;
+    }
+
+    /**
+     * Calculates and updates the player's new score after clearing at least one line
+     * @param lines the number of lines cleared by the move
+     * @param blocks the number of blocks cleared by the move
+     */
+    private void score(int lines, int blocks) {
+        int gain = lines * blocks * 10 * multiplier.get();
+        if (gain != 0) {
+            logger.info("Gained: " + gain);
+            score.set(score.get() + gain);
+        }
+    }
 }

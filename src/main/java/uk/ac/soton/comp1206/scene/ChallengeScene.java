@@ -1,10 +1,17 @@
 package uk.ac.soton.comp1206.scene;
 
+import javafx.beans.binding.Bindings;
+import javafx.beans.property.IntegerProperty;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
 import javafx.scene.layout.*;
+import javafx.scene.text.TextAlignment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import uk.ac.soton.comp1206.component.GameBlock;
 import uk.ac.soton.comp1206.component.GameBoard;
+import uk.ac.soton.comp1206.component.PieceBoard;
 import uk.ac.soton.comp1206.game.Game;
 import uk.ac.soton.comp1206.ui.GamePane;
 import uk.ac.soton.comp1206.ui.GameWindow;
@@ -51,6 +58,17 @@ public class ChallengeScene extends BaseScene {
 
         //Handle block on gameboard grid being clicked
         board.setOnBlockClick(this::blockClicked);
+
+        var sidebar = new VBox();
+        var scoreLbl = addBoundLabel("Score:", game.getScoreProperty(), sidebar);
+        var levelLbl = addBoundLabel("Level:", game.getLevelProperty(), sidebar);
+        var livesLbl = addBoundLabel("Lives:", game.getLivesProperty(), sidebar);
+        var multiplierLbl = addBoundLabel("Multiplier:", game.getMultiplierProperty(), sidebar);
+
+        var incoming = new PieceBoard(gameWindow.getWidth()/4, gameWindow.getWidth()/4 );
+        sidebar.getChildren().add(incoming);
+
+        mainPane.setRight(sidebar);
     }
 
     /**
@@ -78,6 +96,24 @@ public class ChallengeScene extends BaseScene {
     public void initialise() {
         logger.info("Initialising Challenge");
         game.start();
+    }
+
+    /**
+     * Creates a label bound to an IntegerProperty, with a second label giving it a name
+     * @param name the name of the field that will appear next to the value
+     * @param property the property to bind the value to
+     * @param parent the parent node to add the labels to
+     * @return the label bound to the property
+     */
+    private Label addBoundLabel(String name, IntegerProperty property, VBox parent) {
+        var nameLbl = new Label(name);
+        var label = new Label();
+        label.getStyleClass().add("score");
+        var box = new HBox();
+        label.textProperty().bind(property.asString());
+        box.getChildren().addAll(nameLbl, label);
+        parent.getChildren().add(box);
+        return label;
     }
 
 }
