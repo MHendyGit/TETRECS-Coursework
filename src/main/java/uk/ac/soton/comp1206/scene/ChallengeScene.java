@@ -14,6 +14,7 @@ import uk.ac.soton.comp1206.component.GameBlock;
 import uk.ac.soton.comp1206.component.GameBoard;
 import uk.ac.soton.comp1206.component.PieceBoard;
 import uk.ac.soton.comp1206.game.Game;
+import uk.ac.soton.comp1206.game.GamePiece;
 import uk.ac.soton.comp1206.ui.GamePane;
 import uk.ac.soton.comp1206.ui.GameWindow;
 
@@ -22,8 +23,9 @@ import uk.ac.soton.comp1206.ui.GameWindow;
  */
 public class ChallengeScene extends BaseScene {
 
-    private static final Logger logger = LogManager.getLogger(MenuScene.class);
+    private static final Logger logger = LogManager.getLogger(ChallengeScene.class);
     protected Game game;
+    protected PieceBoard next;
 
     /**
      * Create a new Single Player challenge scene
@@ -32,6 +34,7 @@ public class ChallengeScene extends BaseScene {
     public ChallengeScene(GameWindow gameWindow) {
         super(gameWindow);
         logger.info("Creating Challenge Scene");
+        next = new PieceBoard(gameWindow.getWidth()/4, gameWindow.getWidth()/4 );
     }
 
     /**
@@ -66,8 +69,7 @@ public class ChallengeScene extends BaseScene {
         var livesLbl = addBoundLabel("Lives:", game.getLivesProperty(), sidebar);
         var multiplierLbl = addBoundLabel("Multiplier:", game.getMultiplierProperty(), sidebar);
 
-        var incoming = new PieceBoard(gameWindow.getWidth()/4, gameWindow.getWidth()/4 );
-        sidebar.getChildren().add(incoming);
+        sidebar.getChildren().add(next);
 
         mainPane.setRight(sidebar);
     }
@@ -96,6 +98,7 @@ public class ChallengeScene extends BaseScene {
     @Override
     public void initialise() {
         logger.info("Initialising Challenge");
+        game.setNextPieceListener(this::nextPiece);
         game.start();
 
         this.scene.setOnKeyPressed(e -> {
@@ -103,6 +106,7 @@ public class ChallengeScene extends BaseScene {
                 gameWindow.startMenu();
             }
         });
+
     }
 
     /**
@@ -121,6 +125,15 @@ public class ChallengeScene extends BaseScene {
         box.getChildren().addAll(nameLbl, label);
         parent.getChildren().add(box);
         return label;
+    }
+
+    /**
+     * Method implementing the NextPieceListener interface that sets the Scene's PieceBoard to
+     * the next piece
+     * @param piece the next piece to display
+     */
+    private void nextPiece(GamePiece piece) {
+        next.displayPiece(piece);
     }
 
 }

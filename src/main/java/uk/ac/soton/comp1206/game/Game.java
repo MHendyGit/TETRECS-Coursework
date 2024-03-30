@@ -6,6 +6,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import uk.ac.soton.comp1206.component.GameBlock;
 import uk.ac.soton.comp1206.component.GameBlockCoordinate;
+import uk.ac.soton.comp1206.event.NextPieceListener;
 import uk.ac.soton.comp1206.utility.Multimedia;
 
 import java.util.HashSet;
@@ -52,6 +53,8 @@ public class Game {
     protected IntegerProperty lives = new SimpleIntegerProperty(3);
 
     protected IntegerProperty multiplier = new SimpleIntegerProperty(1);
+
+    protected NextPieceListener nextPieceListener;
 
     /**
      * Create a new game with the specified rows and columns. Creates a corresponding grid model.
@@ -140,6 +143,7 @@ public class Game {
      */
     private void nextPiece() {
         currentPiece = spawnPiece();
+        nextPieceListener.nextPiece(currentPiece);
     }
 
     /**
@@ -230,5 +234,14 @@ public class Game {
             logger.info("Gained: " + gain);
             score.set(score.get() + gain);
         }
+    }
+
+    /**
+     * Sets the functional interface that will have its method called on the generation of
+     * a new piece
+     * @param nextPieceListener the functional interface to be called.
+     */
+    public void setNextPieceListener(NextPieceListener nextPieceListener) {
+        this.nextPieceListener = nextPieceListener;
     }
 }
