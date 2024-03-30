@@ -42,6 +42,11 @@ public class Game {
     protected GamePiece currentPiece;
 
     /**
+     * The piece to be played after the current piece
+     */
+    protected GamePiece followingPiece = spawnPiece();
+
+    /**
      * Random object used to generate the next piece
      */
     protected final Random r = new Random();
@@ -54,6 +59,9 @@ public class Game {
 
     protected IntegerProperty multiplier = new SimpleIntegerProperty(1);
 
+    /**
+     * Listener to  be called every time the next piece to be played is updated
+     */
     protected NextPieceListener nextPieceListener;
 
     /**
@@ -142,8 +150,9 @@ public class Game {
      * Replaces the current piece with a new piece
      */
     private void nextPiece() {
-        currentPiece = spawnPiece();
-        nextPieceListener.nextPiece(currentPiece);
+        currentPiece = followingPiece;
+        followingPiece = spawnPiece();
+        notifyListener();
     }
 
     /**
@@ -243,5 +252,35 @@ public class Game {
      */
     public void setNextPieceListener(NextPieceListener nextPieceListener) {
         this.nextPieceListener = nextPieceListener;
+    }
+
+    /**
+     * Notifies the NextPieceListener when a change is made to the current or following piece
+     */
+    public void notifyListener() {
+        nextPieceListener.nextPiece(currentPiece, followingPiece);
+    }
+
+    /**
+     * Rotates the current piece left or right, then notifies the NextPieceListener
+     * @param right wether the piece should be rotated right or not
+     */
+    private void rotateCurrentPiece(boolean right) {
+        if (right) {
+            currentPiece.rotate();
+        } else {
+            currentPiece.rotate(3);
+        }
+        notifyListener();
+    }
+
+    /**
+     *  Swaps the current and following pieces
+     */
+    private void swapCurrentPiece() {
+        GamePiece temp = currentPiece;
+        currentPiece = followingPiece;
+        followingPiece = temp;
+        notifyListener();
     }
 }

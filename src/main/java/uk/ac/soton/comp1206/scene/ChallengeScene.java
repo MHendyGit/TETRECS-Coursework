@@ -1,13 +1,9 @@
 package uk.ac.soton.comp1206.scene;
 
-import javafx.beans.binding.Bindings;
 import javafx.beans.property.IntegerProperty;
-import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
-import javafx.scene.text.TextAlignment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import uk.ac.soton.comp1206.component.GameBlock;
@@ -25,7 +21,16 @@ public class ChallengeScene extends BaseScene {
 
     private static final Logger logger = LogManager.getLogger(ChallengeScene.class);
     protected Game game;
+
+    /**
+     * UI element to display the next piece
+     */
     protected PieceBoard next;
+
+    /**
+     * UI element to display the piece after the next
+     */
+    protected PieceBoard following;
 
     /**
      * Create a new Single Player challenge scene
@@ -35,6 +40,7 @@ public class ChallengeScene extends BaseScene {
         super(gameWindow);
         logger.info("Creating Challenge Scene");
         next = new PieceBoard(gameWindow.getWidth()/4, gameWindow.getWidth()/4 );
+        following = new PieceBoard(gameWindow.getWidth()/6, gameWindow.getWidth()/6 );
     }
 
     /**
@@ -69,7 +75,7 @@ public class ChallengeScene extends BaseScene {
         var livesLbl = addBoundLabel("Lives:", game.getLivesProperty(), sidebar);
         var multiplierLbl = addBoundLabel("Multiplier:", game.getMultiplierProperty(), sidebar);
 
-        sidebar.getChildren().add(next);
+        sidebar.getChildren().addAll(next, following);
 
         mainPane.setRight(sidebar);
     }
@@ -128,12 +134,14 @@ public class ChallengeScene extends BaseScene {
     }
 
     /**
-     * Method implementing the NextPieceListener interface that sets the Scene's PieceBoard to
-     * the next piece
+     * Method implementing the NextPieceListener interface that sets the Scene's PieceBoards to
+     * the next pieces
      * @param piece the next piece to display
+     * @param fPiece the piece after the next to display
      */
-    private void nextPiece(GamePiece piece) {
+    private void nextPiece(GamePiece piece, GamePiece fPiece) {
         next.displayPiece(piece);
+        following.displayPiece(fPiece);
     }
 
 }

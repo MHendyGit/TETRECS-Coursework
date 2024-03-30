@@ -10,6 +10,7 @@ public interface NextPieceListener {
 	/**
 	 * Handle a piece generated event
 	 * @param piece the next piece
+	 * @param fPiece the following piece
 	 */
-	public void nextPiece(GamePiece piece);
+	public void nextPiece(GamePiece piece, GamePiece fPiece);
 }
