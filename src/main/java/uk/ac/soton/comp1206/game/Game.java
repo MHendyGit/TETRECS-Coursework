@@ -44,7 +44,7 @@ public class Game {
     /**
      * The piece to be played after the current piece
      */
-    protected GamePiece followingPiece = spawnPiece();
+    protected GamePiece followingPiece;
 
     /**
      * Random object used to generate the next piece
@@ -91,6 +91,7 @@ public class Game {
     public void initialiseGame() {
         logger.info("Initialising game");
         Multimedia.playMusic("game.wav");
+        followingPiece = spawnPiece();
         nextPiece();
     }
 
@@ -141,6 +142,7 @@ public class Game {
      * @return the random piece
      */
     private GamePiece spawnPiece() {
+        logger.info("spawning piece");
         GamePiece gp = GamePiece.createPiece(r.nextInt(GamePiece.PIECES));
         logger.info("Spawned piece: " + gp.toString());
         return gp;
@@ -263,9 +265,9 @@ public class Game {
 
     /**
      * Rotates the current piece left or right, then notifies the NextPieceListener
-     * @param right wether the piece should be rotated right or not
+     * @param right whether the piece should be rotated right or not
      */
-    private void rotateCurrentPiece(boolean right) {
+    public void rotateCurrentPiece(boolean right) {
         if (right) {
             currentPiece.rotate();
         } else {
@@ -277,7 +279,7 @@ public class Game {
     /**
      *  Swaps the current and following pieces
      */
-    private void swapCurrentPiece() {
+    public void swapCurrentPiece() {
         GamePiece temp = currentPiece;
         currentPiece = followingPiece;
         followingPiece = temp;

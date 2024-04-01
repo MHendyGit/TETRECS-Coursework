@@ -3,6 +3,8 @@ package uk.ac.soton.comp1206.scene;
 import javafx.beans.property.IntegerProperty;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -23,6 +25,11 @@ public class ChallengeScene extends BaseScene {
     protected Game game;
 
     /**
+     * The main board where pieces are played
+     */
+    protected GameBoard board;
+
+    /**
      * UI element to display the next piece
      */
     protected PieceBoard next;
@@ -31,6 +38,16 @@ public class ChallengeScene extends BaseScene {
      * UI element to display the piece after the next
      */
     protected PieceBoard following;
+
+    /**
+     * The x coordinate of the block currently aimed at
+     */
+    protected int x = 0;
+
+    /**
+     * The y coordinate of the block currently aimed at
+     */
+    protected int y = 0;
 
     /**
      * Create a new Single Player challenge scene
@@ -63,7 +80,7 @@ public class ChallengeScene extends BaseScene {
         var mainPane = new BorderPane();
         challengePane.getChildren().add(mainPane);
 
-        var board = new GameBoard(game.getGrid(),gameWindow.getWidth()/2,gameWindow.getWidth()/2);
+        board = new GameBoard(game.getGrid(),gameWindow.getWidth()/2,gameWindow.getWidth()/2);
         mainPane.setCenter(board);
 
         //Handle block on gameboard grid being clicked
@@ -78,6 +95,25 @@ public class ChallengeScene extends BaseScene {
         sidebar.getChildren().addAll(next, following);
 
         mainPane.setRight(sidebar);
+
+        //Set bindings
+        board.setOnMouseClicked((e) -> {
+            if (e.getButton() == MouseButton.SECONDARY) {
+                game.rotateCurrentPiece(true);
+            }
+        });
+
+        next.setOnMouseClicked((e) -> {
+            if (e.getButton() == MouseButton.PRIMARY) {
+                game.rotateCurrentPiece(true);
+            }
+        });
+
+        following.setOnMouseClicked((e) -> {
+            if (e.getButton() == MouseButton.PRIMARY) {
+                game.swapCurrentPiece();
+            }
+        });
     }
 
     /**
@@ -85,6 +121,8 @@ public class ChallengeScene extends BaseScene {
      * @param gameBlock the Game Block that was clocked
      */
     private void blockClicked(GameBlock gameBlock) {
+        x = gameBlock.getX();
+        y = gameBlock.getY();
         game.blockClicked(gameBlock);
     }
 
@@ -107,12 +145,7 @@ public class ChallengeScene extends BaseScene {
         game.setNextPieceListener(this::nextPiece);
         game.start();
 
-        this.scene.setOnKeyPressed(e -> {
-            if (e.getCode().equals(KeyCode.ESCAPE)) {
-                gameWindow.startMenu();
-            }
-        });
-
+        scene.setOnKeyPressed(this::handleKeyPress);
     }
 
     /**
@@ -142,6 +175,37 @@ public class ChallengeScene extends BaseScene {
     private void nextPiece(GamePiece piece, GamePiece fPiece) {
         next.displayPiece(piece);
         following.displayPiece(fPiece);
+    }
+
+    /**
+     * Handle the pressing of any key within the scene, calling the relevant Game methods to
+     * allow for keyboard control of the game
+     * @param e The key press event
+     */
+    private void handleKeyPress(KeyEvent e) {
+        KeyCode code = e.getCode();
+        if (code.equals(KeyCode.W) || code.equals(KeyCode.UP)) {
+            y = (y + 4) % 5;
+        } else if (code.equals(KeyCode.S) || code.equals(KeyCode.DOWN)) {
+            y = (y + 1) % 5;
+        } else if (code.equals(KeyCode.A) || code.equals(KeyCode.LEFT)) {
+            x = (x + 4) % 5;
+        } else if (code.equals(KeyCode.D) || code.equals(KeyCode.RIGHT)) {
+            x = (x + 1) % 5;
+        } else if (code.equals(KeyCode.X) || code.equals(KeyCode.ENTER)) {
+            game.blockClicked(board.getBlock(x, y));
+        } else if (code.equals(KeyCode.Q) || code.equals(KeyCode.Z) || code.equals(KeyCode.OPEN_BRACKET)) {
+            game.rotateCurrentPiece(false);
+        } else if (code.equals(KeyCode.E) || code.equals(KeyCode.C) || code.equals(KeyCode.CLOSE_BRACKET)) {
+            game.rotateCurrentPiece(true);
+        } else if (code.equals(KeyCode.R) || code.equals(KeyCode.SPACE)) {
+            game.swapCurrentPiece();
+        } else if (code.equals(KeyCode.ESCAPE)) {
+            gameWindow.startMenu();
+        } else {
+            return;
+        }
+        logger.info("Key " + e.getCode().toString() + " pressed");
     }
 
 }
