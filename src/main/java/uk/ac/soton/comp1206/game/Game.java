@@ -6,6 +6,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import uk.ac.soton.comp1206.component.GameBlock;
 import uk.ac.soton.comp1206.component.GameBlockCoordinate;
+import uk.ac.soton.comp1206.event.LineClearedListener;
 import uk.ac.soton.comp1206.event.NextPieceListener;
 import uk.ac.soton.comp1206.utility.Multimedia;
 
@@ -63,6 +64,11 @@ public class Game {
      * Listener to  be called every time the next piece to be played is updated
      */
     protected NextPieceListener nextPieceListener;
+
+    /**
+     * Listener to be called every time a line is cleared
+     */
+    protected LineClearedListener lineClearedListener;
 
     /**
      * Create a new game with the specified rows and columns. Creates a corresponding grid model.
@@ -187,6 +193,8 @@ public class Game {
             }
         }
 
+        lineClearedListener.clearedLine(toClear);
+
         for (GameBlockCoordinate gbc : toClear) {
             grid.set(gbc.getX(), gbc.getY(), 0);
         }
@@ -284,5 +292,13 @@ public class Game {
         currentPiece = followingPiece;
         followingPiece = temp;
         notifyListener();
+    }
+
+    /**
+     * Sets the functional interface that will have its method called when a line is cleared
+     * @param lineClearedListener the functional interface to be called.
+     */
+    public void setLineClearedListener(LineClearedListener lineClearedListener) {
+        this.lineClearedListener = lineClearedListener;
     }
 }

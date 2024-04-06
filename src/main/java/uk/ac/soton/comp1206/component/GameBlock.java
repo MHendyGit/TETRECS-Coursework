@@ -1,10 +1,12 @@
 package uk.ac.soton.comp1206.component;
 
+import javafx.animation.AnimationTimer;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.paint.*;
+import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -62,6 +64,16 @@ public class GameBlock extends Canvas {
      * The value of this block (0 = empty, otherwise specifies the colour to render as)
      */
     private final IntegerProperty value = new SimpleIntegerProperty(0);
+
+    /**
+     * Boolean determining whether to draw an indicator on the block
+     */
+    private boolean hasIndicator = false;
+
+    /**
+     * Boolean determining whether to highlight the block or not, for when it is hovered
+     */
+    private boolean highlight = false;
 
     /**
      * Create a new single Game Block
@@ -122,31 +134,73 @@ public class GameBlock extends Canvas {
         gc.clearRect(0,0,width,height);
 
         //Fill
-        gc.setFill(Color.WHITE);
+        gc.setFill(Color.DIMGREY);
         gc.fillRect(0,0, width, height);
 
         //Border
         gc.setStroke(Color.BLACK);
         gc.strokeRect(0,0,width,height);
+
+        if (highlight) {
+            gc.setFill(Color.color(1, 1, 1, 0.5));
+            gc.fillRect(0, 0, width, height);
+        }
     }
 
     /**
      * Paint this canvas with the given colour
      * @param colour the colour to paint
      */
-    private void paintColor(Paint colour) {
+    private void paintColor(Color colour) {
+        paintColor(colour, true);
+    }
+
+    /**
+     * Paint this canvas with the given colour
+     * @param colour the colour to paint
+     * @param clear whether the canvas should be cleared first
+     */
+    private void paintColor(Color colour, boolean clear) {
         var gc = getGraphicsContext2D();
 
         //Clear
-        gc.clearRect(0,0,width,height);
+        if (clear) {
+            gc.clearRect(0,0,width,height);
+        }
 
         //Colour fill
         gc.setFill(colour);
         gc.fillRect(0,0, width, height);
 
+        //Bevel
+        double thickness = width / 6;
+        gc.setFill(colour.brighter());
+        gc.fillPolygon(new double[]{0, width, width - thickness, thickness},
+                new double[]{0, 0, thickness, thickness}, 4);
+        gc.setFill(colour.darker());
+        gc.fillPolygon(new double[]{0, 0, thickness, thickness},
+                new double[]{0, height, height - thickness, thickness}, 4);
+        gc.fillPolygon(new double[]{0, width, width - thickness, thickness},
+                new double[]{height, height, height - thickness, height - thickness}, 4);
+        gc.setFill(colour.darker().darker());
+        gc.fillPolygon(new double[]{width, width, width - thickness, width - thickness},
+                new double[]{height, 0, thickness, height - thickness}, 4);
+
+
         //Border
         gc.setStroke(Color.BLACK);
         gc.strokeRect(0,0,width,height);
+
+        if (hasIndicator) {
+            gc.setFill(Color.color(1, 1, 1, 0.5));
+            double padding = width / 6;
+            gc.fillOval(padding, padding, width - 2 * padding, height - 2 * padding);
+        }
+
+        if (highlight) {
+            gc.setFill(Color.color(1, 1, 1, 0.5));
+            gc.fillRect(0, 0, width, height);
+        }
     }
 
     /**
@@ -179,6 +233,62 @@ public class GameBlock extends Canvas {
      */
     public void bind(ObservableValue<? extends Number> input) {
         value.bind(input);
+    }
+
+    /**
+     * Set whether this GameBlock should have an indicator in the centre
+     * @param hasIndicator
+     */
+    public void setIndicator(Boolean hasIndicator) {
+        this.hasIndicator = hasIndicator;
+    }
+
+    /**
+     * Set whether this block should be highlighted
+     * @param highlight
+     */
+    public void setHighlight(boolean highlight) {
+        if (this.highlight != highlight) {
+            this.highlight = highlight;
+            paint();
+        }
+    }
+
+    /**
+     * Causes this block to flash empty, then fade out by using an AnimationTimer to reduce
+     * its opacity
+     */
+    public void fadeOut() {
+        AnimationTimer animation = new AnimationTimer() {
+            private long start = -1;
+            private final long duration = toNano(2);
+            private final Color colour = COLOURS[value.get()];
+            @Override
+            public void handle(long now) {
+                if (start < 0) {
+                    start = now;
+                    paintEmpty();
+                }
+                long elapsed = now - start;
+
+                if (elapsed > duration) {
+                    paintEmpty();
+                    stop();
+                } else if (elapsed > toNano(0.2f)) {
+                    double opacity = (double) (duration - elapsed) / duration;
+                    paintEmpty();
+                    paintColor(colour.deriveColor(0, 1, 1, opacity), false);
+                }
+
+            }
+
+            public long toNano(float seconds) {
+                return (long) (seconds * 1000000000);
+            }
+        };
+
+        animation.start();
+        logger.info("Fading out");
     }
 
 }

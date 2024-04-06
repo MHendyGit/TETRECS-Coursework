@@ -85,6 +85,7 @@ public class ChallengeScene extends BaseScene {
 
         //Handle block on gameboard grid being clicked
         board.setOnBlockClick(this::blockClicked);
+        board.reactToHover();
 
         var sidebar = new VBox();
         var scoreLbl = addBoundLabel("Score:", game.getScoreProperty(), sidebar);
@@ -92,6 +93,7 @@ public class ChallengeScene extends BaseScene {
         var livesLbl = addBoundLabel("Lives:", game.getLivesProperty(), sidebar);
         var multiplierLbl = addBoundLabel("Multiplier:", game.getMultiplierProperty(), sidebar);
 
+        next.enableIndicator();
         sidebar.getChildren().addAll(next, following);
 
         mainPane.setRight(sidebar);
@@ -143,6 +145,7 @@ public class ChallengeScene extends BaseScene {
     public void initialise() {
         logger.info("Initialising Challenge");
         game.setNextPieceListener(this::nextPiece);
+        game.setLineClearedListener(coords -> board.fadeOut(coords));
         game.start();
 
         scene.setOnKeyPressed(this::handleKeyPress);
@@ -186,12 +189,16 @@ public class ChallengeScene extends BaseScene {
         KeyCode code = e.getCode();
         if (code.equals(KeyCode.W) || code.equals(KeyCode.UP)) {
             y = (y + 4) % 5;
+            board.highlight(x, y);
         } else if (code.equals(KeyCode.S) || code.equals(KeyCode.DOWN)) {
             y = (y + 1) % 5;
+            board.highlight(x, y);
         } else if (code.equals(KeyCode.A) || code.equals(KeyCode.LEFT)) {
             x = (x + 4) % 5;
+            board.highlight(x, y);
         } else if (code.equals(KeyCode.D) || code.equals(KeyCode.RIGHT)) {
             x = (x + 1) % 5;
+            board.highlight(x, y);
         } else if (code.equals(KeyCode.X) || code.equals(KeyCode.ENTER)) {
             game.blockClicked(board.getBlock(x, y));
         } else if (code.equals(KeyCode.Q) || code.equals(KeyCode.Z) || code.equals(KeyCode.OPEN_BRACKET)) {

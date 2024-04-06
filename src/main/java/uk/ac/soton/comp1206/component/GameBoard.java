@@ -8,6 +8,8 @@ import org.apache.logging.log4j.Logger;
 import uk.ac.soton.comp1206.event.BlockClickedListener;
 import uk.ac.soton.comp1206.game.Grid;
 
+import java.util.Set;
+
 /**
  * A GameBoard is a visual component to represent the visual GameBoard.
  * It extends a GridPane to hold a grid of GameBlocks.
@@ -170,6 +172,42 @@ public class GameBoard extends GridPane {
 
         if(blockClickedListener != null && event.getButton() == MouseButton.PRIMARY) {
             blockClickedListener.blockClicked(block);
+        }
+    }
+
+    /**
+     * Highlights one block within the GameBoard
+     * @param x the x coordinate of the block
+     * @param y the y coordinate of the block
+     */
+    public void highlight(int x, int y) {
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                blocks[i][j].setHighlight(false);
+            }
+        }
+        blocks[x][y].setHighlight(true);
+    }
+
+    /**
+     * Adds events to each block to be highlighted when hovered over
+     */
+    public void reactToHover() {
+        for (int i = 0; i < cols; i++) {
+            for (int j = 0; j < rows; j++) {
+                GameBlock block = blocks[i][j];
+                block.setOnMouseEntered((e) -> highlight(block.getX(), block.getY()));
+            }
+        }
+    }
+
+    /**
+     * Causes the GameBlocks corresponding to the passed GameBlockCoordinates to fade out
+     * @param toFade The Set of coordinates to affect
+     */
+    public void fadeOut(Set<GameBlockCoordinate> toFade) {
+        for (GameBlockCoordinate coord : toFade) {
+            getBlock(coord.getX(), coord.getY()).fadeOut();
         }
     }
 

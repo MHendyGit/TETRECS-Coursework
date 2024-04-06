@@ -18,4 +18,11 @@ public class PieceBoard extends GameBoard {
 		grid.clear();
 		grid.playPiece(piece, 1, 1);
 	}
+
+	/**
+	 * Specify that this PieceBoard should display an indicator at its centre
+	 */
+	public void enableIndicator() {
+		getBlock(1, 1).setIndicator(true);
+	}
 }
