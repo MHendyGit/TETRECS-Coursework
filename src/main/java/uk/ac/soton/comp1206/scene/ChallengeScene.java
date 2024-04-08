@@ -1,11 +1,17 @@
 package uk.ac.soton.comp1206.scene;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.beans.property.IntegerProperty;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
+import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import uk.ac.soton.comp1206.component.GameBlock;
@@ -50,6 +56,16 @@ public class ChallengeScene extends BaseScene {
     protected int y = 0;
 
     /**
+     * Bar representing the amount of time the player has left to place a piece
+     */
+    protected Rectangle timerBar;
+
+    /**
+     * Timeline used to animate the timerBar
+     */
+    protected Timeline timerAnimation;
+
+    /**
      * Create a new Single Player challenge scene
      * @param gameWindow the Game Window
      */
@@ -58,6 +74,7 @@ public class ChallengeScene extends BaseScene {
         logger.info("Creating Challenge Scene");
         next = new PieceBoard(gameWindow.getWidth()/4, gameWindow.getWidth()/4 );
         following = new PieceBoard(gameWindow.getWidth()/6, gameWindow.getWidth()/6 );
+        timerBar = new Rectangle(gameWindow.getWidth(), 200, Color.GREEN);
     }
 
     /**
@@ -97,6 +114,8 @@ public class ChallengeScene extends BaseScene {
         sidebar.getChildren().addAll(next, following);
 
         mainPane.setRight(sidebar);
+
+        mainPane.setBottom(timerBar);
 
         //Set bindings
         board.setOnMouseClicked((e) -> {
@@ -146,6 +165,7 @@ public class ChallengeScene extends BaseScene {
         logger.info("Initialising Challenge");
         game.setNextPieceListener(this::nextPiece);
         game.setLineClearedListener(coords -> board.fadeOut(coords));
+        game.setGameLoopListener(this::onGameLoop);
         game.start();
 
         scene.setOnKeyPressed(this::handleKeyPress);
@@ -215,4 +235,25 @@ public class ChallengeScene extends BaseScene {
         logger.info("Key " + e.getCode().toString() + " pressed");
     }
 
+    /**
+     * Intialises the animation to be played to display the timer
+     * @param delay the duration of the timer
+     */
+    private void onGameLoop(long delay) {
+        if (timerAnimation != null) {
+            timerAnimation.stop();
+        }
+
+        var widthFrame1 = new KeyFrame(Duration.ZERO,
+                new KeyValue(timerBar.widthProperty(), gameWindow.getWidth()));
+        var colourFrame1 = new KeyFrame(Duration.ZERO,
+                new KeyValue(timerBar.fillProperty(), Color.GREEN));
+        var widthFrame2 = new KeyFrame(Duration.millis(delay),
+                new KeyValue(timerBar.widthProperty(), 0));
+        var colourFrame2 = new KeyFrame(Duration.millis(delay),
+                new KeyValue(timerBar.fillProperty(), Color.RED));
+
+        timerAnimation = new Timeline(widthFrame1, colourFrame1, widthFrame2, colourFrame2);
+        timerAnimation.play();
+    }
 }

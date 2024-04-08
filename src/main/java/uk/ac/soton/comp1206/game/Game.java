@@ -1,18 +1,18 @@
 package uk.ac.soton.comp1206.game;
 
+import javafx.application.Platform;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import uk.ac.soton.comp1206.component.GameBlock;
 import uk.ac.soton.comp1206.component.GameBlockCoordinate;
+import uk.ac.soton.comp1206.event.GameLoopListener;
 import uk.ac.soton.comp1206.event.LineClearedListener;
 import uk.ac.soton.comp1206.event.NextPieceListener;
 import uk.ac.soton.comp1206.utility.Multimedia;
 
-import java.util.HashSet;
-import java.util.Random;
-import java.util.Set;
+import java.util.*;
 
 /**
  * The Game class handles the main logic, state and properties of the TetrECS game. Methods to manipulate the game state
@@ -71,6 +71,16 @@ public class Game {
     protected LineClearedListener lineClearedListener;
 
     /**
+     * Timer used to schedule gameLoops
+     */
+    protected Timer timer;
+
+    /**
+     * Listener to be called every time a gameLoop is scheduled
+     */
+    protected GameLoopListener gameLoopListener;
+
+    /**
      * Create a new game with the specified rows and columns. Creates a corresponding grid model.
      * @param cols number of columns
      * @param rows number of rows
@@ -99,6 +109,7 @@ public class Game {
         Multimedia.playMusic("game.wav");
         followingPiece = spawnPiece();
         nextPiece();
+        resetTimer();
     }
 
     /**
@@ -111,6 +122,7 @@ public class Game {
         int y = gameBlock.getY();
 
         if (grid.canPlayPiece(currentPiece, x, y)) {
+            resetTimer();
             grid.playPiece(currentPiece, x, y);
             Multimedia.playAudio("place.wav");
             logger.info("Playing " + currentPiece.toString());
@@ -276,6 +288,7 @@ public class Game {
      * @param right whether the piece should be rotated right or not
      */
     public void rotateCurrentPiece(boolean right) {
+        Multimedia.playAudio("rotate.wav");
         if (right) {
             currentPiece.rotate();
         } else {
@@ -288,6 +301,7 @@ public class Game {
      *  Swaps the current and following pieces
      */
     public void swapCurrentPiece() {
+        Multimedia.playAudio("transition.wav");
         GamePiece temp = currentPiece;
         currentPiece = followingPiece;
         followingPiece = temp;
@@ -300,5 +314,62 @@ public class Game {
      */
     public void setLineClearedListener(LineClearedListener lineClearedListener) {
         this.lineClearedListener = lineClearedListener;
+    }
+
+    /**
+     * Returns the delay before the player will lose a life
+     * @return the delay in milliseconds
+     */
+    private long getTimerDelay() {
+        return Math.max(2500,
+                12000 - 500 * level.get());
+    }
+
+    /**
+     * Clears any currently scheduled tasks and schedules the next life loss after the
+     * game's current delay
+     */
+    private void resetTimer() {
+        logger.info("Resetting Timer");
+        long delay = getTimerDelay();
+
+        if (timer != null) {
+            timer.cancel();
+        }
+        timer = new Timer();
+        TimerTask task = new TimerTask() {
+            @Override
+            public void run() {
+                Platform.runLater(Game.this::gameLoop);
+            }
+        };
+        timer.schedule(task, delay);
+        gameLoopListener.onGameLoop(delay);
+    }
+
+    /**
+     * Causes the player to lose a life, replaces their piece and resets their multiplier
+     */
+    private void gameLoop () {
+        logger.info("Time up - gameLooping");
+        lives.set(lives.get() - 1);
+        Multimedia.playAudio("lifelose.wav");
+        if (lives.get() < 0) {
+            logger.info("Game lost");
+            Multimedia.playAudio("fail.wav");
+        }
+
+        nextPiece();
+        multiplier.set(1);
+        resetTimer();
+    }
+
+    /**
+     * Sets the functional interface that will have its method called when a gameLoop is
+     * scheduled
+     * @param gameLoopListener the functional interface to be called
+     */
+    public void setGameLoopListener(GameLoopListener gameLoopListener) {
+        this.gameLoopListener = gameLoopListener;
     }
 }
