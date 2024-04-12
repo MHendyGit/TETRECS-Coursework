@@ -4,6 +4,9 @@ import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -12,6 +15,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
+import javafx.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import uk.ac.soton.comp1206.component.GameBlock;
@@ -21,6 +25,10 @@ import uk.ac.soton.comp1206.game.Game;
 import uk.ac.soton.comp1206.game.GamePiece;
 import uk.ac.soton.comp1206.ui.GamePane;
 import uk.ac.soton.comp1206.ui.GameWindow;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.Scanner;
 
 /**
  * The Single Player challenge scene. Holds the UI for the single player challenge mode in the game.
@@ -66,6 +74,11 @@ public class ChallengeScene extends BaseScene {
     protected Timeline timerAnimation;
 
     /**
+     * Property holding the current high score
+     */
+    protected IntegerProperty highScoreProperty = new SimpleIntegerProperty(getHighScore());
+
+    /**
      * Create a new Single Player challenge scene
      * @param gameWindow the Game Window
      */
@@ -105,10 +118,18 @@ public class ChallengeScene extends BaseScene {
         board.reactToHover();
 
         var sidebar = new VBox();
+        var highScoreLbl = addBoundLabel("High Score:", highScoreProperty, sidebar);
         var scoreLbl = addBoundLabel("Score:", game.getScoreProperty(), sidebar);
         var levelLbl = addBoundLabel("Level:", game.getLevelProperty(), sidebar);
         var livesLbl = addBoundLabel("Lives:", game.getLivesProperty(), sidebar);
         var multiplierLbl = addBoundLabel("Multiplier:", game.getMultiplierProperty(), sidebar);
+
+        //Bind highScoreProperty to scoreProperty if the player beats the high score
+        game.getScoreProperty().addListener((observableValue, oldValue, newValue) -> {
+            if (newValue.intValue() > highScoreProperty.get()) {
+                highScoreProperty.bind(observableValue);
+            }
+        });
 
         next.enableIndicator();
         sidebar.getChildren().addAll(next, following);
@@ -236,12 +257,18 @@ public class ChallengeScene extends BaseScene {
     }
 
     /**
-     * Intialises the animation to be played to display the timer
+     * Initialises the animation to be played to display the timer, or ends the scene if
+     * -1 is passed instead
      * @param delay the duration of the timer
      */
     private void onGameLoop(long delay) {
         if (timerAnimation != null) {
             timerAnimation.stop();
+        }
+
+        if (delay == -1) {
+            gameWindow.startScores(game);
+            return;
         }
 
         var widthFrame1 = new KeyFrame(Duration.ZERO,
@@ -255,5 +282,24 @@ public class ChallengeScene extends BaseScene {
 
         timerAnimation = new Timeline(widthFrame1, colourFrame1, widthFrame2, colourFrame2);
         timerAnimation.play();
+    }
+
+    /**
+     * Retrieves the first score in the scores file. This will always be the high score as
+     * scores are always written to the file from an ordered list.
+     * @return The current high score or 0 if none exists
+     */
+    private int getHighScore() {
+        try {
+            File scoresFile = new File("scores.txt");
+            Scanner reader = new Scanner(scoresFile);
+
+            String[] entry = reader.nextLine().split(":");
+            return Integer.parseInt(entry[1]);
+
+        } catch (IOException e) {
+            logger.info("Failed to open a scores file");
+            return 0;
+        }
     }
 }

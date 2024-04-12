@@ -56,7 +56,7 @@ public class Game {
 
     protected IntegerProperty level = new SimpleIntegerProperty(0);
 
-    protected IntegerProperty lives = new SimpleIntegerProperty(3);
+    protected IntegerProperty lives = new SimpleIntegerProperty(0);
 
     protected IntegerProperty multiplier = new SimpleIntegerProperty(1);
 
@@ -354,9 +354,13 @@ public class Game {
         logger.info("Time up - gameLooping");
         lives.set(lives.get() - 1);
         Multimedia.playAudio("lifelose.wav");
+
         if (lives.get() < 0) {
             logger.info("Game lost");
             Multimedia.playAudio("fail.wav");
+            endGame();
+            gameLoopListener.onGameLoop(-1); //Notify ChallengeScene game is over
+            return;
         }
 
         nextPiece();
@@ -371,5 +375,14 @@ public class Game {
      */
     public void setGameLoopListener(GameLoopListener gameLoopListener) {
         this.gameLoopListener = gameLoopListener;
+    }
+
+    /**
+     * Ends the game and cleans up, stopping the gameLoop
+     */
+    private void endGame() {
+        if (timer != null) {
+            timer.cancel();
+        }
     }
 }
