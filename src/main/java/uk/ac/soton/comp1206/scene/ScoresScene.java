@@ -1,5 +1,6 @@
 package uk.ac.soton.comp1206.scene;
 
+import javafx.application.Platform;
 import javafx.beans.property.ListProperty;
 import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
@@ -10,11 +11,13 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import uk.ac.soton.comp1206.component.ScoresList;
 import uk.ac.soton.comp1206.game.Game;
+import uk.ac.soton.comp1206.network.Communicator;
 import uk.ac.soton.comp1206.ui.GamePane;
 import uk.ac.soton.comp1206.ui.GameWindow;
 
@@ -42,9 +45,19 @@ public class ScoresScene extends BaseScene {
 	protected final ListProperty<Pair<String, Integer>> localScores;
 
 	/**
+	 * A bindable property to hold the remote scores
+	 */
+	protected final ListProperty<Pair<String, Integer>> remoteScores;
+
+	/**
 	 * Box to be displayed should the player's new score beat any existing scores
 	 */
 	protected HBox submissionBox;
+
+	/**
+	 * The communicator for interacting with online scores
+	 */
+	protected final Communicator communicator = gameWindow.getCommunicator();
 
 	/**
 	 * Create a new scene, passing in the GameWindow the scene will be displayed in
@@ -59,6 +72,10 @@ public class ScoresScene extends BaseScene {
 		ArrayList<Pair<String, Integer>> scoresList = new ArrayList<>();
 		ObservableList<Pair<String, Integer>> observableScoresList = FXCollections.observableList(scoresList);
 		localScores = new SimpleListProperty<>(observableScoresList);
+
+		ArrayList<Pair<String, Integer>> remoteList = new ArrayList<>();
+		ObservableList<Pair<String, Integer>> observableRemoteList = FXCollections.observableList(remoteList);
+		remoteScores = new SimpleListProperty<>(observableRemoteList);
 	}
 
 	/**
@@ -73,16 +90,9 @@ public class ScoresScene extends BaseScene {
 			}
 		});
 
+		loadOnlineScores();
 		loadScores();
 
-		//Display the submission box the new score beats any existing score
-		int newScore = gameState.getScoreProperty().get();
-		for (Pair<String, Integer> score : localScores) {
-			if (score.getValue() < newScore) {
-				logger.info("New high score");
-				submissionBox.setOpacity(1);
-			}
-		}
 	}
 
 	/**
@@ -100,10 +110,20 @@ public class ScoresScene extends BaseScene {
 		var title = new Label("HIGH SCORES");
 		mainPane.setTop(title);
 
-		var scoresList = new ScoresList();
-		scoresList.bindScores(localScores);
+		var scoreHolder = new HBox();
+		var localScoreHolder = new VBox();
+		var remoteScoreHolder = new VBox();
+		scoreHolder.getChildren().addAll(localScoreHolder, remoteScoreHolder);
 
-		mainPane.setCenter(scoresList);
+		var localScoresList = new ScoresList();
+		localScoreHolder.getChildren().addAll(new Label("Local High Scores"), localScoresList);
+		localScoresList.bindScores(localScores);
+
+		var remoteScoresList = new ScoresList();
+		remoteScoreHolder.getChildren().addAll(new Label("Remote High Scores"), remoteScoresList);
+		remoteScoresList.bindScores(remoteScores);
+
+		mainPane.setCenter(scoreHolder);
 
 		submissionBox = new HBox();
 		var nameField = new TextField();
@@ -113,7 +133,7 @@ public class ScoresScene extends BaseScene {
 		mainPane.setBottom(submissionBox);
 		submissionBox.setOpacity(0);
 
-		submitButton.setOnAction(e -> { submitNewScore(nameField.textProperty().get());
+		submitButton.setOnAction(e -> { submit(nameField.textProperty().get());
 										mainPane.setBottom(null);});
 	}
 
@@ -178,10 +198,11 @@ public class ScoresScene extends BaseScene {
 	 * Inserts a new score into the correct position in the Scene's score property, and writes
 	 * the new set to the score file.
 	 * @param name The name to attribute the new score to
+	 * @param score The new score
 	 */
-	private void submitNewScore(String name) {
+	private void submitLocalScore(String name, Integer score) {
 		List<Pair<String, Integer>> scores = new ArrayList<>(localScores);
-		scores.add(new Pair<>(name, gameState.getScoreProperty().get()));
+		scores.add(new Pair<>(name, score));
 
 		scores.sort(Comparator.comparingInt(Pair::getValue));
 		Collections.reverse(scores);
@@ -190,5 +211,114 @@ public class ScoresScene extends BaseScene {
 		localScores.addAll(scores);
 
 		writeScores(scores);
+	}
+
+	/**
+	 * Requests a list of online high scores and sets up a listener to receive them
+	 */
+	private void loadOnlineScores() {
+		communicator.send("HISCORES DEFAULT");
+
+		communicator.addListener(response -> {
+			String[] fields = response.split(" ", 2);
+			String command = fields[0];
+			String data = fields[1];
+
+			if (command.equals("HISCORES")) {
+				logger.info("Received High Scores");
+				List<Pair<String, Integer>> orderedList = new ArrayList<>();
+
+				for (String line : data.split("\n")) {
+					String[] entry = line.split(":");
+					String name = entry[0];
+					Integer score = Integer.parseInt(entry[1]);
+					orderedList.add(new Pair<>(name, score));
+				}
+
+				orderedList.sort(Comparator.comparingInt(Pair::getValue));
+				Collections.reverse(orderedList);
+				Platform.runLater(() -> { remoteScores.addAll(orderedList); });
+
+				//Reveal submission box if new local or remote high score
+				Pair<Boolean, Boolean> isHigh = checkNewHighScore();
+				if (isHigh.getKey() || isHigh.getValue()) {
+					Platform.runLater(() -> { submissionBox.setOpacity(1); });
+				}
+			}
+		});
+	}
+
+	/**
+	 * Check if the new score is a local and / or remote high score
+	 * @return A pair of Booleans indicating if local or remote high scores have been attained
+	 * respectively
+	 */
+	private Pair<Boolean, Boolean> checkNewHighScore() {
+		int newScore = gameState.getScoreProperty().get();
+		boolean local = false;
+		boolean online = false;
+
+		for (Pair<String, Integer> score : localScores) {
+			if (score.getValue() < newScore) {
+				logger.info("New local high score");
+				local = true;
+			}
+		}
+
+		for (Pair<String, Integer> score : remoteScores) {
+			if (score.getValue() < newScore) {
+				logger.info("New online high score");
+				online = true;
+			}
+		}
+
+		return new Pair<>(local, online);
+	}
+
+	/**
+	 * Submits the player's name, writing their score to the local and / or online leaderboard
+	 * where required
+	 * @param name The player's name
+	 */
+	private void submit(String name) {
+		int score = gameState.getScoreProperty().get();
+		Pair<Boolean, Boolean> isHigh = checkNewHighScore();
+
+		if (isHigh.getKey()) {
+			submitLocalScore(name, score);
+		}
+
+		if (isHigh.getValue()) {
+			writeOnlineScore(name, score);
+		}
+	}
+
+	/**
+	 * Sends new score to the server and updates the remote scores ordered list property
+	 * @param name The name of the player
+	 * @param score The player's score
+	 */
+	private void writeOnlineScore(String name, Integer score) {
+		logger.info("Sending new online score");
+		//communicator.send("HISCORE " + name + ":" + score);
+
+		List<Pair<String, Integer>> scores = new ArrayList<>(remoteScores);
+		scores.add(new Pair<>(name, score));
+
+		scores.sort(Comparator.comparingInt(Pair::getValue));
+		Collections.reverse(scores);
+
+		remoteScores.clear();
+		remoteScores.addAll(scores);
+
+		communicator.addListener(response -> {
+			String[] fields = response.split(" ", 2);
+			String command = fields[0];
+			String data = fields[1];
+
+			if (command.equals("NEWSCORE")) {
+				logger.info("New score submitted successfully");
+			}
+		});
 	}
 }

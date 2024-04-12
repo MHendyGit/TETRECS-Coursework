@@ -15,7 +15,6 @@ import javafx.util.Duration;
 import javafx.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import uk.ac.soton.comp1206.scene.ScoresScene;
 
 import java.util.ArrayList;
 
