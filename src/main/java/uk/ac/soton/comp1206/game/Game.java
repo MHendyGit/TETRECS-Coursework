@@ -380,7 +380,7 @@ public class Game {
     /**
      * Ends the game and cleans up, stopping the gameLoop
      */
-    private void endGame() {
+    public void endGame() {
         if (timer != null) {
             timer.cancel();
         }

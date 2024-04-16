@@ -79,13 +79,14 @@ public class ScoresScene extends BaseScene {
 	}
 
 	/**
-	 * Set up escape key listener to return to menu
+	 * initialise the scene
 	 */
 	@Override
 	public void initialise() {
 		logger.info("initialising");
 		this.scene.setOnKeyPressed(e -> {
 			if (e.getCode().equals(KeyCode.ESCAPE)) {
+				communicator.clearListeners();
 				gameWindow.startMenu();
 			}
 		});
@@ -217,7 +218,6 @@ public class ScoresScene extends BaseScene {
 	 * Requests a list of online high scores and sets up a listener to receive them
 	 */
 	private void loadOnlineScores() {
-		communicator.send("HISCORES DEFAULT");
 
 		communicator.addListener(response -> {
 			String[] fields = response.split(" ", 2);
@@ -234,7 +234,8 @@ public class ScoresScene extends BaseScene {
 					Integer score = Integer.parseInt(entry[1]);
 					orderedList.add(new Pair<>(name, score));
 				}
-
+				
+				logger.info(orderedList.size() + " scores received");
 				orderedList.sort(Comparator.comparingInt(Pair::getValue));
 				Collections.reverse(orderedList);
 				Platform.runLater(() -> { remoteScores.addAll(orderedList); });
@@ -246,6 +247,8 @@ public class ScoresScene extends BaseScene {
 				}
 			}
 		});
+
+		communicator.send("HISCORES");
 	}
 
 	/**
@@ -300,7 +303,6 @@ public class ScoresScene extends BaseScene {
 	 */
 	private void writeOnlineScore(String name, Integer score) {
 		logger.info("Sending new online score");
-		//communicator.send("HISCORE " + name + ":" + score);
 
 		List<Pair<String, Integer>> scores = new ArrayList<>(remoteScores);
 		scores.add(new Pair<>(name, score));
@@ -320,5 +322,7 @@ public class ScoresScene extends BaseScene {
 				logger.info("New score submitted successfully");
 			}
 		});
+
+		//communicator.send("HISCORE " + name + ":" + score);
 	}
 }

@@ -33,12 +33,9 @@ public class ScoresList extends VBox {
 		ObservableList<Pair<String, Integer>> observableScoresList = FXCollections.observableList(scoresList);
 		scores = new SimpleListProperty<>(observableScoresList);
 
-		scores.addListener(new ListChangeListener<Pair<String, Integer>>() {
-			@Override
-			public void onChanged(Change<? extends Pair<String, Integer>> change) {
-				logger.info("Revealing");
-				reveal();
-			}
+		scores.addListener((ListChangeListener<Pair<String, Integer>>) change -> {
+			logger.info("Revealing");
+			reveal();
 		});
 	}
 

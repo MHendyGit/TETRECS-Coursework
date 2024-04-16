@@ -249,6 +249,7 @@ public class ChallengeScene extends BaseScene {
         } else if (code.equals(KeyCode.R) || code.equals(KeyCode.SPACE)) {
             game.swapCurrentPiece();
         } else if (code.equals(KeyCode.ESCAPE)) {
+            game.endGame();
             gameWindow.startMenu();
         } else {
             return;

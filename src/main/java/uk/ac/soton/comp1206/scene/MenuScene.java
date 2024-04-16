@@ -59,6 +59,7 @@ public class MenuScene extends BaseScene {
 
         //Bind the button action to the startGame method in the menu
         pButton.setOnAction(this::startGame);
+        mButton.setOnAction(e -> gameWindow.startLobby());
         iButton.setOnAction(e -> gameWindow.startInstructions());
         eButton.setOnAction(e -> System.exit(0));
     }
