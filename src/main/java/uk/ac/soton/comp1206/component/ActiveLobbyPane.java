@@ -66,6 +66,7 @@ public class ActiveLobbyPane extends VBox {
 	private void build() {
 		this.setOpacity(0);
 
+		chat.setEditable(false);
 		messageBar.setPromptText("Send Message");
 		startButton.setOpacity(0);
 
@@ -158,5 +159,13 @@ public class ActiveLobbyPane extends VBox {
 	 */
 	public ListProperty<String> userProperty() {
 		return users;
+	}
+
+	/**
+	 * Returns the contents of the chat
+	 * @return The contents of the chat
+	 */
+	public String getChatContents() {
+		return chat.getText();
 	}
 }

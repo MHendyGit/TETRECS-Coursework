@@ -56,7 +56,7 @@ public class Game {
 
     protected IntegerProperty level = new SimpleIntegerProperty(0);
 
-    protected IntegerProperty lives = new SimpleIntegerProperty(0);
+    protected IntegerProperty lives = new SimpleIntegerProperty(3);
 
     protected IntegerProperty multiplier = new SimpleIntegerProperty(1);
 
@@ -159,7 +159,7 @@ public class Game {
      * Creates a random piece
      * @return the random piece
      */
-    private GamePiece spawnPiece() {
+    protected GamePiece spawnPiece() {
         logger.info("spawning piece");
         GamePiece gp = GamePiece.createPiece(r.nextInt(GamePiece.PIECES));
         logger.info("Spawned piece: " + gp.toString());

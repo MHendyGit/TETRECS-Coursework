@@ -17,6 +17,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import uk.ac.soton.comp1206.component.ScoresList;
 import uk.ac.soton.comp1206.game.Game;
+import uk.ac.soton.comp1206.game.MultiplayerGame;
 import uk.ac.soton.comp1206.network.Communicator;
 import uk.ac.soton.comp1206.ui.GamePane;
 import uk.ac.soton.comp1206.ui.GameWindow;
@@ -145,22 +146,28 @@ public class ScoresScene extends BaseScene {
 		logger.info("Loading scores");
 		List<Pair<String, Integer>> orderedList = new ArrayList<>();
 
-		try {
-			File scoresFile = new File("scores.txt");
+		if (gameState instanceof MultiplayerGame) {
+			orderedList = ((MultiplayerGame) gameState).getMultiplayerScores();
 
-			if (scoresFile.createNewFile()) {
-				writeScores(getDefaultScores());
-			}
+		} else {
+			try {
+				File scoresFile = new File("scores.txt");
 
-			Scanner reader = new Scanner(scoresFile);
+				if (scoresFile.createNewFile()) {
+					writeScores(getDefaultScores());
+				}
 
-			while (reader.hasNextLine()) {
-				String[] entry = reader.nextLine().split(":");
-				String name = entry[0];
-				Integer score = Integer.parseInt(entry[1]);
-				orderedList.add(new Pair<>(name, score));
-			}
-		} catch (IOException e) {}
+				Scanner reader = new Scanner(scoresFile);
+
+				while (reader.hasNextLine()) {
+					String[] entry = reader.nextLine().split(":");
+					String name = entry[0];
+					Integer score = Integer.parseInt(entry[1]);
+					orderedList.add(new Pair<>(name, score));
+				}
+			} catch (IOException e) {}
+		}
+
 
 		orderedList.sort(Comparator.comparingInt(Pair::getValue));
 		Collections.reverse(orderedList);
@@ -267,6 +274,7 @@ public class ScoresScene extends BaseScene {
 				local = true;
 			}
 		}
+		if (gameState instanceof MultiplayerGame) { local = false; }
 
 		for (Pair<String, Integer> score : remoteScores) {
 			if (score.getValue() < newScore) {

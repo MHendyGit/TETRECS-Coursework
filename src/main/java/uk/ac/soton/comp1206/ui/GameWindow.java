@@ -102,6 +102,11 @@ public class GameWindow {
     public void startLobby() { loadScene(new LobbyScene(this)); }
 
     /**
+     * Display the Multiplayer scene
+     */
+    public void startMultiplayer(String chatContents) { loadScene(new MultiplayerScene(this, chatContents)); }
+
+    /**
      * Setup the default settings for the stage itself (the window), such as the title and minimum width and height.
      */
     public void setupStage() {

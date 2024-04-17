@@ -159,4 +159,37 @@ public class Grid {
         }
     }
 
+    /**
+     * Converts the contents of the grid to a string representation understandable
+     * by the server
+     * @return The string representation of the grid
+     */
+    public String toString() {
+        StringBuilder stringRep = new StringBuilder();
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                stringRep.append(" ");
+                stringRep.append(get(i, j));
+            }
+        }
+
+        return stringRep.toString();
+    }
+
+    /**
+     * Loads the grid with values received from the server
+     * @param stringRep The string representation of the grid
+     */
+    public void fromString(String stringRep) {
+        String[] values = stringRep.split(" ");
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                int index = i * 5 + j;
+                int value = Integer.parseInt(values[index]);
+                set(i, j, value);
+            }
+        }
+    }
 }

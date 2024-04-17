@@ -145,7 +145,7 @@ public class LobbyScene extends BaseScene {
 			lobbyPane.hide();
 		});
 
-		lobbyPane.setOnStart(() -> {});
+		lobbyPane.setOnStart(() -> communicator.send("START"));
 		lobbyPane.setOnMessage(message -> {
 			String[] nickParts = message.split(" ", 2);
 			if (nickParts[0].equals("/nick")) {
@@ -196,6 +196,7 @@ public class LobbyScene extends BaseScene {
 
 				}
 				case "MSG" -> Platform.runLater(() -> lobbyPane.displayMessage(data));
+				case "START" -> Platform.runLater(this::startGame);
 			}
 		});
 	}
@@ -224,4 +225,11 @@ public class LobbyScene extends BaseScene {
 		lobbyPane.joinChannel(channel);
 	}
 
+	/**
+	 * Start game and clear up this scene, switching to multiplayer scene
+	 */
+	private void startGame() {
+		timer.cancel();
+    	gameWindow.startMultiplayer(lobbyPane.getChatContents());
+	}
 }

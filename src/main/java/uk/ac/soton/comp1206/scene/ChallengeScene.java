@@ -79,6 +79,11 @@ public class ChallengeScene extends BaseScene {
     protected IntegerProperty highScoreProperty = new SimpleIntegerProperty(getHighScore());
 
     /**
+     * The main pane holding all nodes
+     */
+    protected BorderPane mainPane;
+
+    /**
      * Create a new Single Player challenge scene
      * @param gameWindow the Game Window
      */
@@ -87,7 +92,7 @@ public class ChallengeScene extends BaseScene {
         logger.info("Creating Challenge Scene");
         next = new PieceBoard(gameWindow.getWidth()/4, gameWindow.getWidth()/4 );
         following = new PieceBoard(gameWindow.getWidth()/6, gameWindow.getWidth()/6 );
-        timerBar = new Rectangle(gameWindow.getWidth(), 200, Color.GREEN);
+        timerBar = new Rectangle(gameWindow.getWidth(), 10, Color.GREEN);
     }
 
     /**
@@ -107,7 +112,7 @@ public class ChallengeScene extends BaseScene {
         challengePane.getStyleClass().add("menu-background");
         root.getChildren().add(challengePane);
 
-        var mainPane = new BorderPane();
+        mainPane = new BorderPane();
         challengePane.getChildren().add(mainPane);
 
         board = new GameBoard(game.getGrid(),gameWindow.getWidth()/2,gameWindow.getWidth()/2);
@@ -190,6 +195,8 @@ public class ChallengeScene extends BaseScene {
         game.start();
 
         scene.setOnKeyPressed(this::handleKeyPress);
+        mainPane.requestFocus();
+        logger.info("Finished Initialising");
     }
 
     /**
