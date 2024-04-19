@@ -22,16 +22,16 @@
 
 .menuItem {
     -fx-fill: white;
+    -fx-text-fill: white;
     -fx-font-family: 'Orbitron';
     -fx-font-size: 32px;
     -fx-font-weight: 700;
-    -fx-border-color: black;
     -fx-stroke: black;
     -fx-effect: dropshadow(gaussian, black, 1, 1.0, 1, 1);
 }
 
 .menuItem:hover {
-    -fx-fill: yellow;
+    -fx-text-fill: yellow;
 }
 
 .menuItem.selected {
@@ -49,64 +49,58 @@
 }
 
 .title {
-    -fx-fill: white;
+    -fx-text-fill: white;
     -fx-font-family: 'Orbitron';
     -fx-font-size: 32px;
     -fx-font-weight: 900;
-    -fx-border-color: black;
     -fx-stroke: black;
     -fx-effect: dropshadow(gaussian, black, 1, 1.0, 1, 1);
 }
 
 .heading {
-    -fx-fill: white;
+    -fx-text-fill: white;
     -fx-font-family: 'Orbitron';
     -fx-font-size: 20px;
     -fx-font-weight: 700;
-    -fx-border-color: black;
     -fx-stroke: black;
     -fx-effect: dropshadow(gaussian, black, 1, 1.0, 1, 1);
 }
 
 .score {
-    -fx-fill: yellow;
+    -fx-text-fill: yellow;
     -fx-font-family: 'Orbitron';
     -fx-font-size: 36px;
     -fx-font-weight: 700;
-    -fx-border-color: black;
     -fx-stroke: black;
     -fx-text-alignment: center;
     -fx-effect: dropshadow(gaussian, black, 1, 1.0, 1, 1);
 }
 
 .level {
-    -fx-fill: #ff6600;
+    -fx-text-fill: #ff6600;
     -fx-font-family: 'Orbitron';
     -fx-font-size: 24px;
     -fx-font-weight: 700;
-    -fx-border-color: black;
     -fx-stroke: black;
     -fx-text-alignment: center;
     -fx-effect: dropshadow(gaussian, black, 1, 1.0, 1, 1);
 }
 
 .hiscore {
-    -fx-fill: orange;
+    -fx-text-fill: orange;
     -fx-font-family: 'Orbitron';
     -fx-font-size: 24px;
     -fx-font-weight: 700;
-    -fx-border-color: black;
     -fx-stroke: black;
     -fx-text-alignment: center;
     -fx-effect: dropshadow(gaussian, black, 1, 1.0, 1, 1);
 }
 
 .lives {
-    -fx-fill: yellow;
+    -fx-text-fill: yellow;
     -fx-font-family: 'Orbitron';
     -fx-font-size: 36px;
     -fx-font-weight: 700;
-    -fx-border-color: black;
     -fx-stroke: black;
     -fx-text-alignment: center;
     -fx-effect: dropshadow(gaussian, black, 1, 1.0, 1, 1);
@@ -133,6 +127,10 @@
     -fx-strikethrough: true;
 }
 
+.deadscore .text{
+    -fx-strikethrough: true;
+}
+
 .points {
 }
 
@@ -141,15 +139,14 @@
 }
 
 .channelItem {
-    -fx-fill: white;
+    -fx-text-fill: white;
     -fx-font-family: 'Orbitron';
     -fx-font-size: 16px;
     -fx-font-weight: 700;
-    -fx-border-color: black;
     -fx-stroke: black;
 }
-.channelItem.selected {
-    -fx-fill: yellow;
+.channelItem:hover {
+    -fx-text-fill: yellow;
 }
 
 .leaderboard {
@@ -158,6 +155,7 @@
 
 .gameBox {
     -fx-padding: 10;
+    -fx-border-insets: 20 20 20 20, 20 20 20 20;
     -fx-background-color: rgba(0, 0, 0, 0.5);
     -fx-border-color: white;
     -fx-border-width: 1;
@@ -172,13 +170,23 @@
 }
 
 .messages {
-    -fx-background-color: transparent;
+    -fx-background-color: rgba(0,50,100,0.2);
+    -fx-text-fill: white;
     -fx-font-size: 12px;
     -fx-font-family: 'Orbitron';
 }
 
-.messages Text {
-    -fx-fill: white;
+.messages .scroll-pane {
+    -fx-background-color: transparent;
+}
+
+.messages .scroll-pane .viewport{
+    -fx-background-color: transparent;
+}
+
+
+.messages .scroll-pane .content{
+    -fx-background-color: transparent;
 }
 
 TextField {
@@ -190,6 +198,8 @@ TextField {
 }
 
 .playerBox {
+    -fx-padding: 10;
+    -fx-text-fill: white;
     -fx-font-size: 14px;
     -fx-font-family: 'Orbitron';
 }
@@ -203,7 +213,18 @@ TextField {
 }
 
 .instructions {
-    -fx-font-size: 10px;
+    -fx-font-size: 16px;
     -fx-font-family: 'Orbitron';
-    -fx-fill: white;
+    -fx-text-fill: white;
+}
+
+.customButton {
+    -fx-text-fill: skyblue;
+    -fx-font-family: 'Orbitron';
+    -fx-font-size: 16px;
+    -fx-font-weight: 700;
+    -fx-stroke: black;
+}
+.customButton:hover {
+    -fx-text-fill: lightblue;
 }

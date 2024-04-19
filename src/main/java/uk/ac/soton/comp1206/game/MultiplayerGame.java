@@ -37,6 +37,7 @@ public class MultiplayerGame extends Game {
 	 *
 	 * @param cols number of columns
 	 * @param rows number of rows
+	 * @param communicator the communicator to use for server communication
 	 */
 	public MultiplayerGame(int cols, int rows, Communicator communicator) {
 		super(cols, rows);
@@ -94,6 +95,7 @@ public class MultiplayerGame extends Game {
 
 			switch (command) {
 				case "PIECE" -> queuePiece(data);
+				case "DIE" -> communicator.send("SCORES");
 			}
 		});
 	}

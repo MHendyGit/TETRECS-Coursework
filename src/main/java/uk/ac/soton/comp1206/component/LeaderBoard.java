@@ -19,7 +19,7 @@ import java.util.List;
  */
 public class LeaderBoard extends VBox {
 
-	protected final static Logger logger = LogManager.getLogger(LeaderBoard.class);
+	private final static Logger logger = LogManager.getLogger(LeaderBoard.class);
 
 	/**
 	 * Holds the scores of all players
@@ -62,10 +62,6 @@ public class LeaderBoard extends VBox {
 		scores.addListener(
 				(ListChangeListener<Pair<String, Integer>>) change -> {
 					  while (change.next()) {
-						  for (Pair<String, Integer> pair : change.getList()) {
-							  players.get(pair.getKey()).toFront();
-						  }
-
 						  for (Pair<String, Integer> pair : change.getAddedSubList()) {
 							  LeaderBoardEntry entry = players.get(pair.getKey());
 							  if (entry != null) {
@@ -76,6 +72,10 @@ public class LeaderBoard extends VBox {
 								  players.put(pair.getKey(), entry);
 								  this.getChildren().add(entry);
 							  }
+						  }
+
+						  for (Pair<String, Integer> pair : change.getList()) {
+							  players.get(pair.getKey()).toFront();
 						  }
 					  }
 				});

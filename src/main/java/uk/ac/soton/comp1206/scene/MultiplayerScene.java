@@ -1,6 +1,7 @@
 package uk.ac.soton.comp1206.scene;
 
 import javafx.application.Platform;
+import javafx.geometry.Pos;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
@@ -54,18 +55,27 @@ public class MultiplayerScene extends ChallengeScene {
 
 		var multiplayerBar = new VBox();
 
-		chat.setMaxWidth(200);
+		chat.getStyleClass().add("messages");
+		chat.setWrapText(true);
+		chat.setMaxWidth(gameWindow.getWidth()/2.1);
+		chat.setMaxHeight(150);
 		chat.setEditable(false);
+
 		var messageBar = new TextField();
 		messageBar.setPromptText("Send Message");
+		messageBar.setMaxWidth(gameWindow.getWidth()/2.1);
 		messageBar.setOnAction(e -> {
 			communicator.send("MSG " + messageBar.getText());
 			messageBar.clear();
 			mainPane.requestFocus();
 		});
 
-		multiplayerBar.getChildren().addAll(leaderboard, chat, messageBar);
+		multiplayerBar.getChildren().addAll(leaderboard);
 		mainPane.setLeft(multiplayerBar);
+
+		var centreBox = new VBox();
+		centreBox.getChildren().addAll(board, chat, messageBar);
+		mainPane.setCenter(centreBox);
 	}
 
 	/**
@@ -102,6 +112,8 @@ public class MultiplayerScene extends ChallengeScene {
 				case "BOARD" -> Platform.runLater(() -> leaderboard.acceptBoards(data));
 			}
 		});
+
+		communicator.send("SCORES");
 	}
 
 	/**

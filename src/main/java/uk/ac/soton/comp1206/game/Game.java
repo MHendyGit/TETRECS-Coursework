@@ -52,12 +52,24 @@ public class Game {
      */
     protected final Random r = new Random();
 
+    /**
+     * Bindable property holding the user's score
+     */
     protected IntegerProperty score = new SimpleIntegerProperty(0);
 
+    /**
+     * Bindable property holding the user's current level
+     */
     protected IntegerProperty level = new SimpleIntegerProperty(0);
 
+    /**
+     * Bindable property holding the user's number of lives
+     */
     protected IntegerProperty lives = new SimpleIntegerProperty(3);
 
+    /**
+     * Bindable property holding the user's current multiplier
+     */
     protected IntegerProperty multiplier = new SimpleIntegerProperty(1);
 
     /**
@@ -128,7 +140,7 @@ public class Game {
             logger.info("Playing " + currentPiece.toString());
             nextPiece();
             afterPiece();
-        } else { nextPiece(); }
+        }
     }
 
     /**

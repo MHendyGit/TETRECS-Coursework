@@ -25,6 +25,7 @@ import uk.ac.soton.comp1206.game.Game;
 import uk.ac.soton.comp1206.game.GamePiece;
 import uk.ac.soton.comp1206.ui.GamePane;
 import uk.ac.soton.comp1206.ui.GameWindow;
+import uk.ac.soton.comp1206.utility.StyleManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -36,6 +37,10 @@ import java.util.Scanner;
 public class ChallengeScene extends BaseScene {
 
     private static final Logger logger = LogManager.getLogger(ChallengeScene.class);
+
+    /**
+     * Game object representing the state of the game
+     */
     protected Game game;
 
     /**
@@ -115,7 +120,7 @@ public class ChallengeScene extends BaseScene {
         mainPane = new BorderPane();
         challengePane.getChildren().add(mainPane);
 
-        board = new GameBoard(game.getGrid(),gameWindow.getWidth()/2,gameWindow.getWidth()/2);
+        board = new GameBoard(game.getGrid(),gameWindow.getWidth()/2.1,gameWindow.getWidth()/2.1);
         mainPane.setCenter(board);
 
         //Handle block on gameboard grid being clicked
@@ -123,11 +128,15 @@ public class ChallengeScene extends BaseScene {
         board.reactToHover();
 
         var sidebar = new VBox();
-        var highScoreLbl = addBoundLabel("High Score:", highScoreProperty, sidebar);
-        var scoreLbl = addBoundLabel("Score:", game.getScoreProperty(), sidebar);
-        var levelLbl = addBoundLabel("Level:", game.getLevelProperty(), sidebar);
-        var livesLbl = addBoundLabel("Lives:", game.getLivesProperty(), sidebar);
-        var multiplierLbl = addBoundLabel("Multiplier:", game.getMultiplierProperty(), sidebar);
+
+        var tempProperty = new SimpleIntegerProperty();
+        StyleManager.prettyBind(game.getScoreProperty(), tempProperty);
+
+        var scoreLbl = addBoundLabel("Score:", tempProperty, sidebar, "score");
+        var livesLbl = addBoundLabel("Lives:", game.getLivesProperty(), sidebar, "lives");
+        var levelLbl = addBoundLabel("Level:", game.getLevelProperty(), sidebar, "level");
+        var multiplierLbl = addBoundLabel("Multiplier:", game.getMultiplierProperty(), sidebar, "level");
+        var highScoreLbl = addBoundLabel("High Score:", highScoreProperty, sidebar, "hiscore");
 
         //Bind highScoreProperty to scoreProperty if the player beats the high score
         game.getScoreProperty().addListener((observableValue, oldValue, newValue) -> {
@@ -206,13 +215,19 @@ public class ChallengeScene extends BaseScene {
      * @param parent the parent node to add the labels to
      * @return the label bound to the property
      */
-    private Label addBoundLabel(String name, IntegerProperty property, VBox parent) {
+    private Label addBoundLabel(String name, IntegerProperty property, VBox parent, String styleName) {
         var nameLbl = new Label(name);
+        nameLbl.getStyleClass().add(styleName);
+        nameLbl.setStyle("-fx-text-fill: white");
+
         var label = new Label();
-        label.getStyleClass().add("score");
-        var box = new HBox();
+        label.getStyleClass().add(styleName);
         label.textProperty().bind(property.asString());
-        box.getChildren().addAll(nameLbl, label);
+
+        var box = new BorderPane();
+        box.setLeft(nameLbl);
+        box.setRight(label);
+
         parent.getChildren().add(box);
         return label;
     }

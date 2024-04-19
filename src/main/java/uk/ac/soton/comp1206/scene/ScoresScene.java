@@ -5,6 +5,7 @@ import javafx.beans.property.ListProperty;
 import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -64,6 +65,7 @@ public class ScoresScene extends BaseScene {
 	 * Create a new scene, passing in the GameWindow the scene will be displayed in
 	 *
 	 * @param gameWindow the game window
+	 * @param game the game object from the preceding challenge
 	 */
 	public ScoresScene(GameWindow gameWindow, Game game) {
 		super(gameWindow);
@@ -108,34 +110,51 @@ public class ScoresScene extends BaseScene {
 
 		var mainPane = new BorderPane();
 		root.getChildren().add(mainPane);
+		mainPane.getStyleClass().add("menu-background");
 
 		var title = new Label("HIGH SCORES");
+		title.getStyleClass().add("title");
+		BorderPane.setAlignment(title, Pos.CENTER);
 		mainPane.setTop(title);
 
 		var scoreHolder = new HBox();
+		scoreHolder.setAlignment(Pos.BASELINE_CENTER);
 		var localScoreHolder = new VBox();
+		localScoreHolder.getStyleClass().add("gameBox");
 		var remoteScoreHolder = new VBox();
+		remoteScoreHolder.getStyleClass().add("gameBox");
 		scoreHolder.getChildren().addAll(localScoreHolder, remoteScoreHolder);
 
+		Label localTitle;
+		if (gameState instanceof MultiplayerGame) { localTitle = new Label("Multiplayer High Scores");
+		} else { localTitle = new Label("Local High Scores"); }
+
+		localTitle.getStyleClass().add("heading");
 		var localScoresList = new ScoresList();
-		localScoreHolder.getChildren().addAll(new Label("Local High Scores"), localScoresList);
+		localScoreHolder.getChildren().addAll(localTitle, localScoresList);
 		localScoresList.bindScores(localScores);
 
+		var remoteTitle = new Label("Remote High Scores");
+		remoteTitle.getStyleClass().add("heading");
 		var remoteScoresList = new ScoresList();
-		remoteScoreHolder.getChildren().addAll(new Label("Remote High Scores"), remoteScoresList);
+		remoteScoreHolder.getChildren().addAll(remoteTitle, remoteScoresList);
 		remoteScoresList.bindScores(remoteScores);
 
+		BorderPane.setAlignment(scoreHolder, Pos.CENTER);
 		mainPane.setCenter(scoreHolder);
 
 		submissionBox = new HBox();
+		submissionBox.setAlignment(Pos.BASELINE_CENTER);
+		var label = new Label("Enter Name:");
+		label.getStyleClass().add("instructions");
 		var nameField = new TextField();
-		var submitButton = new Button("Submit");
 
-    	submissionBox.getChildren().addAll(new Label("Name:"), nameField, submitButton);
+    	submissionBox.getChildren().addAll(label, nameField);
+		BorderPane.setAlignment(submissionBox, Pos.CENTER);
 		mainPane.setBottom(submissionBox);
 		submissionBox.setOpacity(0);
 
-		submitButton.setOnAction(e -> { submit(nameField.textProperty().get());
+		nameField.setOnAction(e -> { submit(nameField.textProperty().get());
 										mainPane.setBottom(null);});
 	}
 
@@ -196,8 +215,8 @@ public class ScoresScene extends BaseScene {
 	private List<Pair<String, Integer>> getDefaultScores() {
 		logger.info("Generating default scores");
 		List<Pair<String, Integer>> scores = new ArrayList<>();
-		for (int i = 0; i < 5; i++) {
-			scores.add(new Pair<>("DEV", 100 * (5 - i)));
+		for (int i = 0; i < 10; i++) {
+			scores.add(new Pair<>("DEV", 100 * (10 - i)));
 		}
 		return scores;
 	}

@@ -11,6 +11,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import uk.ac.soton.comp1206.event.CommunicationsListener;
+import uk.ac.soton.comp1206.utility.StyleManager;
 
 /**
  * A custom UI component to show nodes relating to the active lobby
@@ -65,8 +66,17 @@ public class ActiveLobbyPane extends VBox {
 	 */
 	private void build() {
 		this.setOpacity(0);
+		this.getStyleClass().add("gameBox");
+		this.setMinHeight(VBox.USE_PREF_SIZE);
+		this.setMaxHeight(VBox.USE_PREF_SIZE);
+
+		title.getStyleClass().add("title");
 
 		chat.setEditable(false);
+		chat.setWrapText(true);
+		chat.getStyleClass().add("messages");
+		chat.setMaxWidth(400);
+
 		messageBar.setPromptText("Send Message");
 		startButton.setOpacity(0);
 
@@ -78,10 +88,14 @@ public class ActiveLobbyPane extends VBox {
 
 				for (String s : change.getAddedSubList()) {
 					var label = new Label(s);
+					label.getStyleClass().add("playerBox");
 					players.getChildren().add(label);
 				}
 			}
 		});
+
+		StyleManager.styleCustomButton(startButton);
+		StyleManager.styleCustomButton(leaveButton);
 
 		BorderPane buttonPane = new BorderPane();
 		buttonPane.setLeft(startButton);

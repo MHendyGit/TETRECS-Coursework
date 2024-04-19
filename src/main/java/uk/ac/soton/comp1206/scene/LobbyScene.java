@@ -6,11 +6,13 @@ import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -18,6 +20,7 @@ import uk.ac.soton.comp1206.component.ActiveLobbyPane;
 import uk.ac.soton.comp1206.network.Communicator;
 import uk.ac.soton.comp1206.ui.GamePane;
 import uk.ac.soton.comp1206.ui.GameWindow;
+import uk.ac.soton.comp1206.utility.StyleManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,6 +85,7 @@ public class LobbyScene extends BaseScene {
 			if (e.getCode().equals(KeyCode.ESCAPE)) {
 				timer.cancel();
 				communicator.clearListeners();
+				communicator.send("PART");
 				gameWindow.startMenu();
 			}
 		});
@@ -108,9 +112,11 @@ public class LobbyScene extends BaseScene {
 
 		var mainPane = new BorderPane();
 		root.getChildren().add(mainPane);
+		mainPane.getStyleClass().add("menu-background");
 
 		var channelBar = new VBox();
 		var header = new Label("Current Games");
+		header.getStyleClass().add("title");
 
 		var channelDisplay = new VBox();
 		channels.addListener((ListChangeListener<String>) change -> {
@@ -121,6 +127,7 @@ public class LobbyScene extends BaseScene {
 
 				for (String s : change.getAddedSubList()) {
 					var button = new Button(s);
+					StyleManager.styleChannelItem(button);
 					button.setOnAction(e -> communicator.send("JOIN " + s));
 					channelDisplay.getChildren().add(button);
 				}
@@ -128,6 +135,8 @@ public class LobbyScene extends BaseScene {
 		});
 
 		var newButton = new Button("Create New Game");
+		StyleManager.styleCustomButton(newButton);
+
 		var field = new TextField();
 		field.setPromptText("Enter Game Name");
 		field.setOpacity(0);
@@ -197,6 +206,7 @@ public class LobbyScene extends BaseScene {
 				}
 				case "MSG" -> Platform.runLater(() -> lobbyPane.displayMessage(data));
 				case "START" -> Platform.runLater(this::startGame);
+				case "ERROR" -> Platform.runLater(() -> showError(data));
 			}
 		});
 	}
@@ -231,5 +241,14 @@ public class LobbyScene extends BaseScene {
 	private void startGame() {
 		timer.cancel();
     	gameWindow.startMultiplayer(lobbyPane.getChatContents());
+	}
+
+	/**
+	 * Show error message when an error is recieved from the server
+	 * @param message The message to display
+	 */
+	private void showError(String message) {
+		Alert error = new Alert(Alert.AlertType.ERROR,message);
+		error.show();
 	}
 }

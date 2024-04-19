@@ -12,6 +12,7 @@ import uk.ac.soton.comp1206.App;
 import uk.ac.soton.comp1206.game.Game;
 import uk.ac.soton.comp1206.network.Communicator;
 import uk.ac.soton.comp1206.scene.*;
+import uk.ac.soton.comp1206.utility.Multimedia;
 
 /**
  * The GameWindow is the single window for the game where everything takes place. To move between screens in the game,
@@ -58,8 +59,8 @@ public class GameWindow {
         //Setup communicator
         communicator = new Communicator("ws://ofb-labs.soton.ac.uk:9700");
 
-        //Go to menu
-        startMenu();
+        //Go to intro scene
+        loadScene(new IntroScene(this));
     }
 
     /**
@@ -121,6 +122,7 @@ public class GameWindow {
      * @param newScene new scene to load
      */
     public void loadScene(BaseScene newScene) {
+        Multimedia.playAudio("transition.wav");
         //Cleanup remains of the previous scene
         cleanup();
 

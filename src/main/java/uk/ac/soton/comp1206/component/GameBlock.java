@@ -134,7 +134,7 @@ public class GameBlock extends Canvas {
         gc.clearRect(0,0,width,height);
 
         //Fill
-        gc.setFill(Color.DIMGREY);
+        gc.setFill(Color.grayRgb(69, 0.5));
         gc.fillRect(0,0, width, height);
 
         //Border
@@ -237,15 +237,15 @@ public class GameBlock extends Canvas {
 
     /**
      * Set whether this GameBlock should have an indicator in the centre
-     * @param hasIndicator
+     * @param hasIndicator whether there should be an indicator
      */
     public void setIndicator(Boolean hasIndicator) {
         this.hasIndicator = hasIndicator;
     }
 
     /**
-     * Set whether this block should be highlighted
-     * @param highlight
+     * Set whether this GameBlock should be highlighted
+     * @param highlight whether it should be highlighted
      */
     public void setHighlight(boolean highlight) {
         if (this.highlight != highlight) {

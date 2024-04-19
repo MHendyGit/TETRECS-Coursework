@@ -54,6 +54,10 @@ public class Multimedia {
 		}
 		try {
 			Media sound = new Media(Multimedia.class.getResource("/music/" + file).toExternalForm());
+			if (music != null) {
+				music.stop();
+			}
+
 			music = new MediaPlayer(sound);
 			music.setAutoPlay(true);
 			music.setCycleCount(MediaPlayer.INDEFINITE);

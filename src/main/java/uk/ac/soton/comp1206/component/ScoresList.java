@@ -9,15 +9,19 @@ import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 import javafx.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import uk.ac.soton.comp1206.utility.StyleManager;
 
 import java.util.ArrayList;
 
+/**
+ * A UI component for displaying a list of high scores
+ */
 public class ScoresList extends VBox {
 	private static final Logger logger = LogManager.getLogger(ScoresList.class);
 
@@ -26,6 +30,9 @@ public class ScoresList extends VBox {
 	 */
 	protected final ListProperty<Pair<String, Integer>> scores;
 
+	/**
+	 * Creates a new ScoresList element
+	 */
 	public ScoresList() {
 		super();
 
@@ -58,19 +65,24 @@ public class ScoresList extends VBox {
 			return;
 		}
 
-		int listLength = Math.min(5, scores.size());
+		int listLength = Math.min(10, scores.size());
 		logger.info(listLength);
 
 		for (int i = 0; i < listLength; i++) {
 			var pair = scores.get(i);
 
-			var box = new HBox();
+      		var box = new BorderPane();
 			var name = new Label(pair.getKey());
 			var score = new Label(pair.getValue().toString());
-			name.getStyleClass().add("score");
-			score.getStyleClass().add("score");
 
-			box.getChildren().addAll(name, score);
+			String colour = StyleManager.hueToHex(i * 36);
+			name.getStyleClass().add("scorelist");
+			name.setStyle("-fx-text-fill: " + colour);
+			score.getStyleClass().add("scorelist");
+			score.setStyle("-fx-text-fill: " + colour);
+
+			box.setLeft(name);
+			box.setRight(score);
 			this.getChildren().add(box);
 
 			double delay = 500 * i;
