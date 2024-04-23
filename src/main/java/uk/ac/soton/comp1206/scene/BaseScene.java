@@ -10,9 +10,19 @@ import uk.ac.soton.comp1206.ui.GameWindow;
  */
 public abstract class BaseScene {
 
+    /**
+     * The window holding the scene
+     */
     protected final GameWindow gameWindow;
 
+    /**
+     * The root pane holding all nodes in the scene
+     */
     protected GamePane root;
+
+    /**
+     * The JavaFX scene
+     */
     protected Scene scene;
 
     /**

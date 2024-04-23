@@ -94,6 +94,7 @@ public class GameWindow {
 
     /**
      * Display the scores
+     * @param game The game from the previous challenge
      */
     public void startScores(Game game) { loadScene(new ScoresScene(this, game)); }
 
@@ -104,6 +105,7 @@ public class GameWindow {
 
     /**
      * Display the Multiplayer scene
+     * @param chatContents The chat from the lobby
      */
     public void startMultiplayer(String chatContents) { loadScene(new MultiplayerScene(this, chatContents)); }
 

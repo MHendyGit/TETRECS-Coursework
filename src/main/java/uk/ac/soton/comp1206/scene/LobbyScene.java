@@ -244,7 +244,7 @@ public class LobbyScene extends BaseScene {
 	}
 
 	/**
-	 * Show error message when an error is recieved from the server
+	 * Show error message when an error is received from the server
 	 * @param message The message to display
 	 */
 	private void showError(String message) {
